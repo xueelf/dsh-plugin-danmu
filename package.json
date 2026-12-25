@@ -61,17 +61,23 @@
     "@commitlint/types": "^21.2.0",
     "@eslint/js": "^10.0.1",
     "@types/bun": "^1.4.2",
-    "@types/react": "^18.2.0",
+    "@types/react": "~19.3",
+    "@types/react-dom": "~19.3",
     "annal": "^0.2.1",
     "eslint": "^10.11.0",
     "husky": "^9.1.7",
     "prettier": "^3.9.8",
     "prettier-plugin-sort": "^1.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "remove-markdown": "^0.8.0",
     "typescript-eslint": "^8.70.1"
   },
   "peerDependencies": {
     "typescript": "^6.0.3"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
   },
   "devEngines": {
     "runtime": {
