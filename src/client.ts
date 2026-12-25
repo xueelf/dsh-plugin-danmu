@@ -11,7 +11,6 @@ import { SETTINGS_LOCALE } from './locales';
 import { createEventSettingsStore } from './stores/event-settings-store';
 import { createSettingsPanelStore } from './stores/settings-panel-store';
 import { createSettingsStore } from './stores/settings-store';
-import { injectStyles, removeStyles } from './styles/inject';
 import { createDanmuOverlay } from './ui/DanmuOverlay';
 import { createRegionProbe } from './ui/RegionProbe';
 import { createSettingsButton } from './ui/SettingsButton';
@@ -86,12 +85,6 @@ export function apply(ctx: ClientContext): void {
     () => ctx.locale.register(__PACKAGE_NAME__, SETTINGS_LOCALE),
     'danmu: locale',
   );
-  ctx.effect(() => {
-    removeStyles();
-    injectStyles();
-
-    return removeStyles;
-  }, 'danmu: styles');
 
   const t = ctx.locale.bind(__PACKAGE_NAME__);
   const Overlay = createDanmuOverlay(

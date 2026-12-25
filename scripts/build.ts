@@ -36,9 +36,6 @@ await build({
     runtime: 'automatic',
     development: false,
   },
-  loader: {
-    '.css': 'text',
-  },
   define: {
     __PACKAGE_NAME__: JSON.stringify(name),
   },
@@ -47,8 +44,18 @@ logger.info('JavaScript bundles generated');
 
 const clientPath = join(compilerOptions.outDir, 'client.js');
 const clientBundle = await file(clientPath).text();
+// 样式交给 DSH renderer 安装和卸载（来源：v0.2.2-rc.2 升级指南 client-module-metadata，
+// dsh-client-ui-renderer 的 DocumentStyles 读取 ClientModuleMeta.stylesheets）。
+const danmuCss = await file(join(root, 'src/styles/danmu.css')).text();
+const settingsCss = await file(join(root, 'src/styles/settings.css')).text();
 const clientArtifact = `window.__ModuleLoader__.load({
   id: ${JSON.stringify(name)},
+  meta: () => ({
+    stylesheets: {
+      'src/styles/danmu.css': { text: () => ${JSON.stringify(danmuCss)} },
+      'src/styles/settings.css': { text: () => ${JSON.stringify(settingsCss)} },
+    },
+  }),
   factory: (require) => {
     var module = { exports: {} };
     var exports = module.exports;
