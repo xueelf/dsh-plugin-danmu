@@ -8,6 +8,7 @@
 import { type SourceContext, createSessionSource } from './conversation/source';
 import { ConversationBoxStore } from './danmu/region';
 import { SETTINGS_LOCALE } from './locales';
+import { createEventSettingsStore } from './stores/event-settings-store';
 import { createSettingsPanelStore } from './stores/settings-panel-store';
 import { createSettingsStore } from './stores/settings-store';
 import { injectStyles, removeStyles } from './styles/inject';
@@ -15,6 +16,7 @@ import { createDanmuOverlay } from './ui/DanmuOverlay';
 import { createRegionProbe } from './ui/RegionProbe';
 import { createSettingsButton } from './ui/SettingsButton';
 import { createSettingsPanel } from './ui/SettingsPanel';
+import { createSettingsSection } from './ui/SettingsSection';
 
 /**
  * 覆盖整帧的浮层，位于所有栏之上与滚动容器之外，
@@ -39,6 +41,8 @@ const CONTENT_TOP_SLOT = 'conversation.session.header.utilities';
 const CONTENT_BOTTOM_SLOT = 'conversation.input.dock';
 /** 输入框左下角的弹幕设置按钮。 */
 const SETTINGS_BUTTON_SLOT = 'conversation.input.left';
+/** 宿主全局 Settings 弹窗里的一页。 */
+const SETTINGS_SECTION_SLOT = 'settings.section';
 
 /** 插件 Client 上下文切片。 */
 interface ClientLocale {
@@ -58,7 +62,13 @@ interface ClientContext extends SourceContext {
   slots: {
     inject(key: string, callback: () => () => void): () => void;
     register(
-      options: { name: string; id: string; order?: number },
+      options: {
+        name: string;
+        id: string;
+        order?: number;
+        label?: () => string;
+        locale?: string;
+      },
       component: unknown,
     ): () => void;
   };
@@ -69,6 +79,7 @@ export const inject = ['slots', 'sessions', 'locale'];
 export function apply(ctx: ClientContext): void {
   const region = new ConversationBoxStore();
   const settings = createSettingsStore();
+  const eventSettings = createEventSettingsStore();
   const open = createSettingsPanelStore();
 
   ctx.effect(
@@ -90,6 +101,7 @@ export function apply(ctx: ClientContext): void {
   );
   const SettingsButton = createSettingsButton(open, t);
   const SettingsPanel = createSettingsPanel(settings, open, t);
+  const SettingsSection = createSettingsSection(eventSettings);
   const ContentTopProbe = createRegionProbe(region, 'content-top');
   const ContentBottomProbe = createRegionProbe(region, 'content-bottom');
   const register = (
@@ -97,11 +109,16 @@ export function apply(ctx: ClientContext): void {
     id: string,
     component: unknown,
     order?: number,
+    label?: () => string,
+    locale?: string,
   ): (() => void) =>
     ctx.effect(
       () =>
         ctx.slots.inject(slot, () =>
-          ctx.slots.register({ name: slot, id, order }, component),
+          ctx.slots.register(
+            { name: slot, id, order, label, locale },
+            component,
+          ),
         ),
       `danmu: ${slot}`,
     );
@@ -121,6 +138,14 @@ export function apply(ctx: ClientContext): void {
     `${__PACKAGE_NAME__}/settings-button`,
     SettingsButton,
     10,
+  );
+  register(
+    SETTINGS_SECTION_SLOT,
+    __PACKAGE_NAME__,
+    SettingsSection,
+    25,
+    () => t('settingsNav'),
+    __PACKAGE_NAME__,
   );
   register(
     OVERLAY_SLOT,
