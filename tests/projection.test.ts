@@ -50,6 +50,7 @@ test('projection 定义可校验状态和 view', () => {
 
   expect(danmuProjectionDefinition.key).toBe('danmu');
   expect(danmuProjectionDefinition.stateVersion).toBe(1);
+  expect(danmuProjectionDefinition.wire.summary).toBe(false);
   expect(
     JSON.parse(
       JSON.stringify(danmuProjectionDefinition.stateSchema.parse(state)),

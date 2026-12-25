@@ -38,6 +38,9 @@ export const danmuProjectionDefinition = {
     applyCommittedEvent(state, event),
   wire: {
     viewSchema,
+    // 条目不用于 Session 列表行，排除出摘要，打开会话仍能读到完整投影面。
+    // 来源：dsh-session-projection 的 wire.summary 与 summaryKeys()。
+    summary: false,
     view: (state: DanmuState) => ({
       entries: state.entries,
       flush: state.flush,
